@@ -7,6 +7,7 @@ class Prediction(models.Model):
         ('integrated', 'Integrated'),
         ('ensemble',   'Ensemble'),
         ('api',        'API'),
+        ('sms',        'SMS'),
     ]
 
     LABEL_CHOICES = [
@@ -52,3 +53,28 @@ class Prediction(models.Model):
 
     def __str__(self):
         return f"{self.mode}:{self.final_label} @ {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class SmsMessage(models.Model):
+    STATUS_CHOICES = [
+        ('received', 'Received'),
+        ('sent', 'Reply sent'),
+        ('failed', 'Reply failed'),
+    ]
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    provider_message_id = models.CharField(max_length=128, unique=True)
+    phone_number = models.CharField(max_length=32, db_index=True)
+    shortcode = models.CharField(max_length=32, blank=True, default='')
+    inbound_text = models.TextField()
+    reply_text = models.TextField(blank=True, default='')
+    status = models.CharField(
+        max_length=16, choices=STATUS_CHOICES, default='received', db_index=True,
+    )
+    error = models.TextField(blank=True, default='')
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.phone_number}: {self.status} @ {self.created_at:%Y-%m-%d %H:%M}"

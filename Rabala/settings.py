@@ -139,6 +139,18 @@ CACHES = {
 WEATHER_CACHE_SECONDS = int(os.environ.get('WEATHER_CACHE_SECONDS', '600'))
 WEATHER_API_TIMEOUT = int(os.environ.get('WEATHER_API_TIMEOUT', '5'))
 
+# Africa's Talking shared-shortcode SMS integration. Use the sandbox URL while
+# testing, then set AFRICASTALKING_SMS_URL to the production endpoint.
+AFRICASTALKING_API_KEY = os.environ.get('AFRICASTALKING_API_KEY', '')
+AFRICASTALKING_USERNAME = os.environ.get('AFRICASTALKING_USERNAME', 'sandbox')
+AFRICASTALKING_SMS_URL = os.environ.get(
+    'AFRICASTALKING_SMS_URL',
+    'https://api.sandbox.africastalking.com/version1/messaging',
+)
+AFRICASTALKING_TIMEOUT = int(os.environ.get('AFRICASTALKING_TIMEOUT', '10'))
+SMS_KEYWORD = os.environ.get('SMS_KEYWORD', 'FISH')
+SMS_SENDER_ID = os.environ.get('SMS_SENDER_ID', '')
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

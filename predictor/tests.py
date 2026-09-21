@@ -10,7 +10,8 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from predictor.fuzzy_logic import determine_lake_position
-from predictor.models import Prediction
+from predictor.models import Prediction, SmsMessage
+from predictor.sms import parse_prediction_text, send_sms_reply
 from predictor.scientific import (
     RISK_MAPPING,
     ScientificModel,
@@ -157,3 +158,115 @@ class RiskMappingTests(TestCase):
             risk, msg = RISK_MAPPING[label]
             self.assertIsInstance(risk, float)
             self.assertIsInstance(msg, str)
+
+
+class UssdFlowTests(TestCase):
+    """End-to-end walk through the indigenous USSD menu tree."""
+
+    URL = '/ussd/'
+
+    def _post(self, text):
+        return self.client.post(self.URL, data={
+            'sessionId': 'test-sess',
+            'serviceCode': '*384#',
+            'phoneNumber': '+256700000000',
+            'text': text,
+        })
+
+    def test_empty_text_shows_main_menu(self):
+        resp = self._post('')
+        self.assertEqual(resp.status_code, 200)
+        body = resp.content.decode()
+        self.assertTrue(body.startswith('CON '))
+        self.assertIn('Indigenous prediction', body)
+
+    def test_step_menus_are_returned(self):
+        for text, expect in [
+            ('1',       'Select wind type'),
+            ('1*1',     'Select moon phase'),
+            ('1*1*1',   'Select cloud condition'),
+            ('1*1*1*1', 'Select body temperature'),
+        ]:
+            body = self._post(text).content.decode()
+            self.assertTrue(body.startswith('CON '), body)
+            self.assertIn(expect, body)
+
+    def test_full_flow_returns_verdict_and_logs(self):
+        before = Prediction.objects.filter(mode='indigenous').count()
+        body = self._post('1*1*1*1*1').content.decode()
+        self.assertTrue(body.startswith('END '), body)
+        self.assertIn('Fishing verdict', body)
+        self.assertEqual(
+            Prediction.objects.filter(mode='indigenous').count(), before + 1,
+        )
+
+    def test_invalid_choice_ends_session(self):
+        body = self._post('1*99').content.decode()
+        self.assertTrue(body.startswith('END '))
+        self.assertIn('Invalid', body)
+
+    def test_exit_option(self):
+        body = self._post('0').content.decode()
+        self.assertTrue(body.startswith('END '))
+
+
+class SmsFlowTests(TestCase):
+    URL = '/sms/'
+
+    def _post(self, text, message_id='sms-1'):
+        return self.client.post(self.URL, data={
+            'id': message_id,
+            'from': '+256700000000',
+            'to': '40404',
+            'text': text,
+            'linkId': 'test-link',
+        })
+
+    def test_parser_accepts_keyword_and_canonicalizes_case(self):
+        self.assertEqual(
+            parse_prediction_text('fish genya new clear moderate'),
+            ('Genya', 'New', 'Clear', 'Moderate'),
+        )
+
+    @patch('predictor.sms.send_sms_reply')
+    def test_valid_sms_sends_reply_and_logs_prediction(self, mock_send):
+        response = self._post('FISH Genya New Clear Moderate')
+        self.assertEqual(response.status_code, 200)
+        mock_send.assert_called_once()
+        self.assertIn('verdict:', mock_send.call_args.args[1])
+        self.assertEqual(Prediction.objects.filter(mode='sms').count(), 1)
+        sms = SmsMessage.objects.get(provider_message_id='sms-1')
+        self.assertEqual(sms.status, 'sent')
+
+    @patch('predictor.sms.send_sms_reply')
+    def test_invalid_sms_replies_with_instructions(self, mock_send):
+        response = self._post('FISH unknown New Clear Moderate')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('Invalid request', mock_send.call_args.args[1])
+        self.assertEqual(Prediction.objects.filter(mode='sms').count(), 0)
+
+    @patch('predictor.sms.send_sms_reply')
+    def test_duplicate_callback_does_not_send_twice(self, mock_send):
+        self._post('FISH Genya New Clear Moderate', message_id='duplicate')
+        self._post('FISH Genya New Clear Moderate', message_id='duplicate')
+        self.assertEqual(mock_send.call_count, 1)
+        self.assertEqual(Prediction.objects.filter(mode='sms').count(), 1)
+
+    @override_settings(
+        AFRICASTALKING_API_KEY='test-key',
+        AFRICASTALKING_USERNAME='sandbox',
+        AFRICASTALKING_SMS_URL='https://example.test/messaging',
+        AFRICASTALKING_TIMEOUT=3,
+        SMS_SENDER_ID='',
+    )
+    @patch('predictor.sms.requests.post')
+    def test_outbound_request_uses_inbound_shortcode(self, mock_post):
+        mock_post.return_value.json.return_value = {'SMSMessageData': {}}
+        send_sms_reply(
+            '+256700000000', 'Test reply', shortcode='40404', link_id='link-1',
+        )
+        mock_post.return_value.raise_for_status.assert_called_once()
+        kwargs = mock_post.call_args.kwargs
+        self.assertEqual(kwargs['headers']['apiKey'], 'test-key')
+        self.assertEqual(kwargs['data']['from'], '40404')
+        self.assertEqual(kwargs['data']['linkId'], 'link-1')

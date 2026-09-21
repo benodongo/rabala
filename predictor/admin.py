@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Prediction
+from .models import Prediction, SmsMessage
 
 
 @admin.register(Prediction)
@@ -18,3 +18,14 @@ class PredictionAdmin(admin.ModelAdmin):
         'final_label', 'risk_score', 'probabilities', 'model_version',
     )
     fields = readonly_fields + ('actual_outcome', 'notes')
+
+
+@admin.register(SmsMessage)
+class SmsMessageAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'phone_number', 'shortcode', 'status')
+    list_filter = ('status', 'shortcode')
+    search_fields = ('provider_message_id', 'phone_number', 'inbound_text')
+    readonly_fields = (
+        'created_at', 'provider_message_id', 'phone_number', 'shortcode',
+        'inbound_text', 'reply_text', 'status', 'error',
+    )

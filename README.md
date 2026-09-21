@@ -288,6 +288,29 @@ Then visit:
 * `http://127.0.0.1:8000/integrated/` — fuzzy + live weather
 * `http://127.0.0.1:8000/ensemble/`   — calibrated ML
 
+### Shared-shortcode SMS
+
+The Africa's Talking-compatible inbound callback is `/sms/`. Configure the
+provider to POST inbound messages to the public HTTPS URL ending in `/sms/`,
+then set these environment variables:
+
+| Variable | Testing value / purpose |
+| --- | --- |
+| `AFRICASTALKING_API_KEY` | API key from the Africa's Talking dashboard |
+| `AFRICASTALKING_USERNAME` | `sandbox` while testing |
+| `AFRICASTALKING_SMS_URL` | Defaults to the sandbox messaging endpoint |
+| `SMS_KEYWORD` | Shared-shortcode routing keyword; defaults to `FISH` |
+| `SMS_SENDER_ID` | Optional; leave empty to reply from the inbound shortcode |
+
+Run `python manage.py migrate` after updating the application. A user sends
+one message in this format:
+
+`FISH Genya New Clear Moderate`
+
+The four values are wind, moon phase, cloud condition and body temperature.
+Sending `HELP` returns the accepted values. The callback stores inbound and
+outbound status for deduplication and troubleshooting in Django admin.
+
 ---
 
 ## 7. Repository layout
