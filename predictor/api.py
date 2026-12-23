@@ -142,7 +142,8 @@ def feedback_api(request, prediction_id):
         return _bad_request('invalid_outcome', allowed=sorted(valid))
 
     try:
-        pred = Prediction.objects.get(pk=prediction_id)
+        # USSD evaluation labels are maintained by staff in Django admin.
+        pred = Prediction.objects.exclude(mode='ussd').get(pk=prediction_id)
     except Prediction.DoesNotExist:
         return JsonResponse({'error': 'not_found'}, status=404)
 

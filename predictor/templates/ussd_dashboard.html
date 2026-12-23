@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}USSD dashboard{% endblock %}
+{% block extra_head %}
+<style>
+.evaluation { font-variant-numeric: tabular-nums; }
+.evaluation section, .evaluation form { padding: clamp(16px, 2vw, 26px); margin-bottom: 20px; }
+.evaluation h2 { font-size: 1.12rem; }
+.evaluation small, .evaluation label { color: #53647c; font-size: .84rem; }
+.evaluation label { flex: 1 1 150px; font-weight: 600; }
+.evaluation :is(input,select) { display: block; width: 100%; background: white; color: var(--ink-900);
+    margin-top: 5px; border: 1px solid var(--ink-200); padding: 9px; border-radius: 10px; height: 42px; }
+.evaluation .metrics { background: linear-gradient(115deg,#112c54,#164985 65%,#086d78); color: white;
+    display: grid; gap: 20px; grid-template-columns: repeat(4,1fr); border-radius: 20px; }
+.metrics strong { display: block; font-size: clamp(1.6rem,3vw,2.35rem); letter-spacing: -.04em; }
+.evaluation .metrics small { color: #c7e3ff; }
+.evaluation .plots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.Good { --tone: #098569; } .Normal { --tone: #326bdf; }
+.Risky { --tone: #db8508; } .Bad { --tone: #dc465a; }
+.evaluation .track { height: 10px; border-radius: 8px; background: #edf2fa; margin-top: 5px; }
+.track div { background: var(--tone); height: 100%; border-radius: inherit; }
+.evaluation table { width: 100%; white-space: nowrap; font-size: .86rem; }
+.evaluation th, .evaluation td { padding: 11px 9px; border-bottom: 1px solid var(--ink-100); }
+.evaluation th { color: #52627a; font-weight: 600; }
+.evaluation .matrix { border-collapse: separate; border-spacing: 4px; text-align: center; }
+.matrix td { background: #f5f7fb; border-radius: 8px; }
+.matrix td.match { background: #d4f7ec; color: #09634d; font-weight: 700; }
+.matrix td.miss { background: #ffe5df; color: #98342b; }
+.evaluation .verdict::before { content: ""; display: inline-block; background: var(--tone);
+    width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+@media(max-width: 900px) {
+    .evaluation .plots { grid-template-columns: 100%; gap: 0; }
+    .evaluation .metrics { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="evaluation">
+    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-4">
+        <div>
+            <small class="text-primary fw-bold">LAKE VICTORIA &nbsp; / &nbsp; INDIGENOUS MODEL</small>
+            <h1 class="mt-2 mb-0">USSD predictions</h1>
+        </div>
+        {% if not form.errors %}
+        <a class="btn-mat btn-filled" href="{% querystring download='csv' page=None %}">
+            <span class="icon" aria-hidden="true">download</span>Download CSV ({{ total }})
+        </a>
+        {% endif %}
+    </div>
+    <form method="get" class="surface d-flex flex-wrap align-items-end gap-3">
+        {% for field in form %}
+        <label>{{ field.label }}{{ field }}{{ field.errors }}</label>
+        {% endfor %}
+        <button class="btn-mat btn-dark" type="submit">Apply filters</button>
+        <a class="btn-mat btn-ghost" href="{% url 'ussd_dashboard' %}">Reset</a>
+        <div class="text-danger">{{ form.non_field_errors }}</div>
+    </form>
+    {% if not form.errors %}
+    <section class="metrics">
+        <div>Predictions<strong>{{ total }}</strong><small>Completed sessions</small></div>
+        <div>Reported outcomes<strong>{{ reported }}</strong><small>{{ pending }} pending</small></div>
+        <div>Correct verdicts<strong>{{ correct }}</strong><small>Exact matches</small></div>
+        <div>Accuracy<strong>{% if reported %}{{ accuracy|floatformat:1 }}%{% else %}&mdash;{% endif %}</strong><small>Reported outcomes only</small></div>
+    </section>
+    {% if total %}
+    <div class="plots">
+        <section class="surface">
+            <h2>Predicted verdicts</h2>
+            <small>Share of all matching predictions</small>
+            {% for row in rows %}
+            <div class="{{ row.label }} mt-3">
+                <div class="d-flex justify-content-between">
+                    <b>{{ row.label }}</b><span>{{ row.number }} &nbsp; <small>{{ row.share }}%</small></span>
+                </div>
+                <div class="track"><div style="width:{{ row.share|floatformat:'1u' }}%"></div></div>
+            </div>
+            {% endfor %}
+        </section>
+        <section class="surface">
+            <h2>Predicted vs. reported</h2>
+            {% if reported %}
+            <small>Rows show predictions. Columns show reported outcomes.</small>
+            <div class="table-responsive">
+                <table class="matrix mt-2" aria-label="Confusion matrix">
+                    <thead><tr><th>Verdict</th>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row in rows %}
+                    <tr><th scope="row">{{ row.label }}</th>
+                        {% for n in row.cells %}
+                        <td class="{% if n %}{% if forloop.counter == forloop.parentloop.counter %}match{% else %}miss{% endif %}{% endif %}">{{ n }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="mt-4">No reported outcomes in this selection. Accuracy will appear once a prediction has an observed result.</p>
+            {% endif %}
+        </section>
+    </div>
+    <section class="surface">
+        <h2>Prediction log</h2>
+        <small>Newest first &middot; Dates in UTC{% if perms.predictor.change_prediction %} &middot; Select an outcome to update it in admin.{% endif %}</small>
+        <div class="table-responsive mt-3">
+            <table>
+                <thead><tr><th>ID</th><th>Time (UTC)</th><th>Wind</th><th>Moon</th><th>Clouds</th><th>Body temp.</th>
+                    <th>Verdict</th><th>Expected wind</th><th>Rain</th><th>Outcome</th></tr></thead>
+                <tbody>
+                {% for record in page %}
+                <tr>
+                    <td>{{ record.pk }}</td><td>{{ record.created_at|date:"d M Y H:i" }}</td>
+                    <td>{{ record.wind_type }}</td><td>{{ record.moon_phase }}</td>
+                    <td>{{ record.cloud_condition }}</td><td>{{ record.body_temperature }}</td>
+                    <td class="verdict {{ record.final_label }}">{{ record.final_label }}</td>
+                    <td>{{ record.expected_wind }}</td><td>{{ record.expected_rain }}</td>
+                    <td>{% if perms.predictor.change_prediction %}
+                        <a href="{% url 'admin:predictor_prediction_change' record.pk %}">{{ record.actual_outcome|default:"Add outcome" }}</a>
+                        {% else %}{{ record.actual_outcome|default:"Pending" }}{% endif %}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page.has_other_pages %}
+        <nav class="d-flex justify-content-center gap-3 mt-3">
+            {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+            Page {{ page.number }} of {{ page.paginator.num_pages }}
+            {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
+    {% else %}
+    <section class="surface text-center"><h2>No matching USSD predictions</h2>
+        <p>Reset the filters or check back after a caller completes the fishing advisor menu.</p>
+    </section>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

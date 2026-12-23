@@ -288,6 +288,26 @@ Then visit:
 * `http://127.0.0.1:8000/integrated/` — fuzzy + live weather
 * `http://127.0.0.1:8000/ensemble/`   — calibrated ML
 
+### USSD evaluation
+
+Run `python manage.py migrate`, then sign in at `/admin/` as a staff user
+with **View prediction** permission and open `/ussd/dashboard/`.
+The dashboard and CSV use the same inclusive UTC dates, verdict and outcome
+filters. The download includes all matching pages, not just the visible rows.
+
+Each completed `/ussd/` prediction records the four observations, verdict,
+advisory, expected wind and rain, risk score, time and model version. A hashed
+gateway session ID prevents duplicate logging on retries when supplied.
+Neither phone numbers nor session keys are exported. Earlier indigenous records
+cannot reliably be separated by channel and are not included.
+
+With **Change prediction** permission, follow the outcome link for a known
+record, enter the independently observed result in admin and save. The public
+feedback API does not edit USSD records. Accuracy is exact matches divided by
+reported outcomes only; missing outcomes are not errors. Use the record ID
+when matching field observations to the CSV. The USSD menu does not collect
+outcomes.
+
 ### Shared-shortcode SMS
 
 The Africa's Talking-compatible inbound callback is `/sms/`. Configure the

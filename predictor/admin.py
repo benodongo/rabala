@@ -16,6 +16,7 @@ class PredictionAdmin(admin.ModelAdmin):
         'body_temperature', 'latitude', 'longitude', 'sci_temp',
         'sci_precipitation', 'sci_wind_speed', 'sci_humidity', 'ik_label',
         'final_label', 'risk_score', 'probabilities', 'model_version',
+        'expected_wind', 'expected_rain', 'advisory',
     )
     fields = readonly_fields + ('actual_outcome', 'notes')
 

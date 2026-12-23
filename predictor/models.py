@@ -8,6 +8,7 @@ class Prediction(models.Model):
         ('ensemble',   'Ensemble'),
         ('api',        'API'),
         ('sms',        'SMS'),
+        ('ussd',       'USSD'),
     ]
 
     LABEL_CHOICES = [
@@ -24,6 +25,10 @@ class Prediction(models.Model):
     moon_phase       = models.CharField(max_length=32)
     cloud_condition  = models.CharField(max_length=32)
     body_temperature = models.CharField(max_length=32)
+    ussd_session_key = models.CharField(max_length=64, unique=True, null=True, editable=False)
+    expected_wind = models.CharField(max_length=64, blank=True)
+    expected_rain = models.CharField(max_length=64, blank=True)
+    advisory = models.CharField(max_length=128, blank=True)
 
     latitude  = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)

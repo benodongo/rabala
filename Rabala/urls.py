@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.urls import path
 
-from predictor import api, sms, ussd, views
+from predictor import api, dashboard, sms, ussd, views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -20,6 +20,7 @@ urlpatterns = [
 
     # USSD gateway callback (Africa's Talking-compatible).
     path('ussd/', ussd.ussd_callback, name='ussd_callback'),
+    path('ussd/dashboard/', dashboard.ussd_dashboard, name='ussd_dashboard'),
 
     # Shared-shortcode inbound SMS callback (Africa's Talking-compatible).
     path('sms/', sms.sms_callback, name='sms_callback'),

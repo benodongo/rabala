@@ -465,7 +465,11 @@
                         <a class="nav-link-mat {% if request.path == ens_url %}active{% endif %}" href="{{ ens_url }}">Ensemble</a>
                         <a class="nav-link-mat {% if request.path == hiw_url %}active{% endif %}" href="{{ hiw_url }}">How it works</a>
                         <a class="nav-link-mat {% if request.path == about_url %}active{% endif %}" href="{{ about_url }}">About</a>
+                        {% if user.is_staff and perms.predictor.view_prediction %}
+                        <a href="{% url 'ussd_dashboard' %}" class="btn-mat btn-dark ms-lg-2"><span class="icon icon-sm">analytics</span>USSD dashboard</a>
+                        {% else %}
                         <a href="{{ ens_url }}" class="btn-mat btn-dark ms-lg-2"><span class="icon icon-sm">bolt</span>Try Ensemble</a>
+                        {% endif %}
                     </div>
                 </div>
             </nav>

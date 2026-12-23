@@ -9,8 +9,10 @@ and a `text` field containing the user's `*`-joined selections so far.
 The response must start with `CON ` to continue the session or `END ` to
 terminate it.
 """
+import hashlib
 import logging
 
+from django.db import DatabaseError
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -18,7 +20,8 @@ from django.views.decorators.http import require_http_methods
 from .forms import BODY_TEMPS, CLOUD_CONDITIONS, MOON_PHASES, WIND_TYPES
 from .fuzzy_logic import determine_lake_position
 from .scientific import RISK_MAPPING
-from .views import CLOUD_MAP, MOON_MAP, TEMP_MAP, _log_prediction
+from .models import Prediction
+from .views import CLOUD_MAP, MOON_MAP, TEMP_MAP
 
 logger = logging.getLogger(__name__)
 
@@ -73,8 +76,6 @@ def ussd_callback(request):
         1*<w>*<m>*<c>*<b>    → END with verdict
     """
     text = (request.POST.get("text") or request.GET.get("text") or "").strip()
-    phone = (request.POST.get("phoneNumber")
-             or request.GET.get("phoneNumber") or "").strip()
     session_id = (request.POST.get("sessionId")
                   or request.GET.get("sessionId") or "").strip()
 
@@ -126,7 +127,7 @@ def ussd_callback(request):
                               [b for _, b in BODY_TEMPS]))
 
     temp_label = _pick(TEMP_VALUES, parts[4])
-    if temp_label is None:
+    if temp_label is None or len(parts) != 5:
         return _invalid()
 
     # ---- Compute prediction ------------------------------------------------
@@ -138,27 +139,30 @@ def ussd_callback(request):
             TEMP_MAP[temp_label],
         )
     except Exception as exc:
-        logger.exception("USSD prediction failed (session=%s): %s",
-                         session_id, exc)
+        logger.exception("USSD prediction failed: %s", exc)
         return _respond("END Sorry, prediction failed. Please try again later.")
 
     risk_score, risk_text = RISK_MAPPING.get(
         label, (None, "Uncertain conditions"))
 
-    _log_prediction(
-        mode='indigenous',
-        data={
-            'wind_type': wind,
-            'moon_phase': moon_label,
-            'cloud_condition': cloud_label,
-            'body_temperature': temp_label,
-        },
-        ik_label=label,
-        final_label=label,
-        risk_score=risk_score,
-    )
-    logger.info("USSD prediction phone=%s session=%s label=%s",
-                phone, session_id, label)
+    record = {
+        'mode': 'ussd', 'model_version': 'indigenous-v1',
+        'wind_type': wind, 'moon_phase': moon_label,
+        'cloud_condition': cloud_label, 'body_temperature': temp_label,
+        'ik_label': label, 'final_label': label, 'risk_score': risk_score,
+        'expected_wind': wind_out, 'expected_rain': rain_out, 'advisory': risk_text,
+    }
+    try:
+        if session_id:
+            Prediction.objects.get_or_create(
+                ussd_session_key=hashlib.sha256(session_id.encode()).hexdigest(),
+                defaults=record,
+            )
+        else:
+            Prediction.objects.create(**record)
+    except DatabaseError:
+        # Keep the advisory available even when the logging database is down.
+        logger.exception("Failed to persist USSD prediction")
 
     # USSD responses are typically capped near 182 chars — keep it terse.
     return _respond(

@@ -3,7 +3,10 @@
 Run with: python manage.py test predictor
 """
 import json
+import csv
 from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
 
 import numpy as np
 from django.test import Client, TestCase, override_settings
@@ -192,13 +195,17 @@ class UssdFlowTests(TestCase):
             self.assertIn(expect, body)
 
     def test_full_flow_returns_verdict_and_logs(self):
-        before = Prediction.objects.filter(mode='indigenous').count()
         body = self._post('1*1*1*1*1').content.decode()
         self.assertTrue(body.startswith('END '), body)
         self.assertIn('Fishing verdict', body)
-        self.assertEqual(
-            Prediction.objects.filter(mode='indigenous').count(), before + 1,
-        )
+        self._post('1*1*1*1*1')
+        record = Prediction.objects.get(mode='ussd')
+        self.assertEqual((record.wind_type, record.moon_phase, record.cloud_condition,
+                          record.body_temperature), ('Genya', 'New', 'Clear', 'Cold'))
+        self.assertEqual(body, f"END Fishing verdict: {record.final_label}.\n"
+                               f"{record.advisory}.\n"
+                               f"Expected wind: {record.expected_wind}. Rain: {record.expected_rain}.")
+        self.assertFalse(Prediction.objects.filter(mode='indigenous').exists())
 
     def test_invalid_choice_ends_session(self):
         body = self._post('1*99').content.decode()
@@ -208,6 +215,38 @@ class UssdFlowTests(TestCase):
     def test_exit_option(self):
         body = self._post('0').content.decode()
         self.assertTrue(body.startswith('END '))
+
+
+class UssdDashboardTests(TestCase):
+    url = '/ussd/dashboard/'
+
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username='reviewer'))
+
+    def test_reported_accuracy_and_export(self):
+        Prediction.objects.create(mode='indigenous', final_label='Good', actual_outcome='Good')
+        for label, actual in [('Good', 'Good'), ('Bad', 'Normal'), ('Good', '')]:
+            Prediction.objects.create(mode='ussd', final_label=label, actual_outcome=actual)
+        response = self.client.get(self.url)
+        self.assertContains(response, '50.0%')
+        self.assertEqual(response.context['total'], 3)
+        self.assertEqual(response.context['rows'][3]['cells'], [0, 1, 0, 0])
+        pending = self.client.get(self.url, {'outcome': 'pending'})
+        self.assertIsNone(pending.context['accuracy'])
+        export = self.client.get(self.url, {'download': 'csv', 'verdict': 'Good', 'outcome': 'reported'})
+        rows = list(csv.DictReader(export.content.decode().splitlines()))
+        self.assertEqual([(r['final_label'], r['actual_outcome']) for r in rows], [('Good', 'Good')])
+        self.assertNotIn('ussd_session_key', rows[0])
+
+    def test_access_and_outcome_integrity(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url, {'download': 'csv'}).status_code, 302)
+        record = Prediction.objects.create(mode='ussd', final_label='Good')
+        response = self.client.post(reverse('api_feedback', args=[record.pk]),
+                                    {'actual_outcome': 'Bad'}, content_type='application/json')
+        self.assertEqual(response.status_code, 404)
+        self.client.force_login(get_user_model().objects.create_user(username='staff', is_staff=True))
+        self.assertEqual(self.client.get(self.url).status_code, 403)
 
 
 class SmsFlowTests(TestCase):
