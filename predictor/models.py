@@ -60,6 +60,20 @@ class Prediction(models.Model):
         return f"{self.mode}:{self.final_label} @ {self.created_at:%Y-%m-%d %H:%M}"
 
 
+class UssdSessionEvent(models.Model):
+    session_key = models.CharField(max_length=64, unique=True, editable=False)
+    received_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    service_code = models.CharField(max_length=64, blank=True)
+    network_code = models.CharField(max_length=32, blank=True)
+    status = models.CharField(max_length=128, blank=True)
+    duration_ms = models.PositiveBigIntegerField(null=True, blank=True)
+    cost = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        ordering = ['-received_at']
+        verbose_name = 'USSD session event'
+
+
 class SmsMessage(models.Model):
     STATUS_CHOICES = [
         ('received', 'Received'),

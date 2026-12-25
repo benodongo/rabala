@@ -1,6 +1,16 @@
 from django.contrib import admin
 
-from .models import Prediction, SmsMessage
+from .models import Prediction, SmsMessage, UssdSessionEvent
+
+
+@admin.register(UssdSessionEvent)
+class UssdSessionEventAdmin(admin.ModelAdmin):
+    list_display = ('received_at', 'service_code', 'network_code', 'status', 'duration_ms', 'cost')
+    list_filter = ('received_at', 'status')
+    readonly_fields = list_display + ('session_key',)
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(Prediction)

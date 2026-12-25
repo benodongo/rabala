@@ -13,7 +13,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from predictor.fuzzy_logic import determine_lake_position
-from predictor.models import Prediction, SmsMessage
+from predictor.models import Prediction, SmsMessage, UssdSessionEvent
 from predictor.sms import parse_prediction_text, send_sms_reply
 from predictor.scientific import (
     RISK_MAPPING,
@@ -215,6 +215,41 @@ class UssdFlowTests(TestCase):
     def test_exit_option(self):
         body = self._post('0').content.decode()
         self.assertTrue(body.startswith('END '))
+
+
+class UssdEventTests(TestCase):
+    url = '/ussd/events/'
+
+    def test_event_and_retry_match_prediction_without_changing_it(self):
+        client = Client(enforce_csrf_checks=True)
+        client.post('/ussd/', {'sessionId': 'session-A', 'text': '1*1*1*1*1'})
+        prediction = Prediction.objects.get()
+        payload = {
+            'sessionId': 'session-A', 'status': 'Success', 'serviceCode': '*384#',
+            'networkCode': '63902', 'durationInMillis': '12500', 'cost': 'KES 1.00',
+            'phoneNumber': '+254700000000', 'text': '1*1*1*1*1',
+        }
+        for _ in range(2):
+            response = client.post(self.url, payload)
+            self.assertEqual((response.status_code, response.content), (200, b'OK'))
+        event = UssdSessionEvent.objects.get()
+        self.assertEqual(event.session_key, prediction.ussd_session_key)
+        self.assertEqual((event.status, event.duration_ms, event.cost), ('Success', 12500, 'KES 1.00'))
+        self.assertEqual(Prediction.objects.get().pk, prediction.pk)
+
+    def test_json_event_without_prediction(self):
+        response = self.client.post(self.url, {'sessionId': 'session-B', 'status': 'Timeout'},
+                                    content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(UssdSessionEvent.objects.get().status, 'Timeout')
+        self.assertFalse(Prediction.objects.exists())
+
+    def test_invalid_events_are_not_recorded(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        for data in [{'sessionId': ' '}, {'sessionId': 'invalid', 'durationInMillis': -1}]:
+            self.assertEqual(self.client.post(self.url, data).status_code, 400)
+        self.assertEqual(self.client.post(self.url, '{', content_type='application/json').status_code, 400)
+        self.assertFalse(UssdSessionEvent.objects.exists())
 
 
 class UssdDashboardTests(TestCase):

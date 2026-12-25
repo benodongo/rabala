@@ -20,6 +20,7 @@ urlpatterns = [
 
     # USSD gateway callback (Africa's Talking-compatible).
     path('ussd/', ussd.ussd_callback, name='ussd_callback'),
+    path('ussd/events/', ussd.ussd_events, name='ussd_events'),
     path('ussd/dashboard/', dashboard.ussd_dashboard, name='ussd_dashboard'),
 
     # Shared-shortcode inbound SMS callback (Africa's Talking-compatible).

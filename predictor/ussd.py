@@ -10,17 +10,19 @@ The response must start with `CON ` to continue the session or `END ` to
 terminate it.
 """
 import hashlib
+import json
 import logging
 
+from django import forms
 from django.db import DatabaseError
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import BODY_TEMPS, CLOUD_CONDITIONS, MOON_PHASES, WIND_TYPES
 from .fuzzy_logic import determine_lake_position
 from .scientific import RISK_MAPPING
-from .models import Prediction
+from .models import Prediction, UssdSessionEvent
 from .views import CLOUD_MAP, MOON_MAP, TEMP_MAP
 
 logger = logging.getLogger(__name__)
@@ -60,6 +62,57 @@ def _invalid():
 
 def _respond(body):
     return HttpResponse(body, content_type="text/plain")
+
+
+def _session_key(session_id):
+    return hashlib.sha256(session_id.encode()).hexdigest()
+
+
+class SessionEventForm(forms.Form):
+    sessionId = forms.CharField(max_length=256)
+    serviceCode = forms.CharField(required=False, max_length=64)
+    networkCode = forms.CharField(required=False, max_length=32)
+    status = forms.CharField(required=False, max_length=128)
+    durationInMillis = forms.IntegerField(required=False, min_value=0, max_value=2**63 - 1)
+    cost = forms.CharField(required=False, max_length=64)
+
+
+@csrf_exempt
+@require_POST
+def ussd_events(request):
+    """Acknowledge a session-end notification without running the menu."""
+    if request.content_type == 'application/json':
+        try:
+            payload = json.loads(request.body)
+        except (ValueError, UnicodeDecodeError):
+            return HttpResponse('Invalid JSON.', status=400, content_type='text/plain')
+        if not isinstance(payload, dict) or any(
+            isinstance(payload.get(key), (list, dict, bool)) for key in SessionEventForm.base_fields
+        ):
+            return HttpResponse('Invalid event.', status=400, content_type='text/plain')
+    else:
+        payload = request.POST
+
+    form = SessionEventForm(payload)
+    if not form.is_valid():
+        return HttpResponse('Invalid fields: ' + ', '.join(form.errors), status=400,
+                            content_type='text/plain')
+    data = form.cleaned_data
+    try:
+        UssdSessionEvent.objects.get_or_create(
+            session_key=_session_key(data['sessionId']),
+            defaults={
+                'service_code': data['serviceCode'],
+                'network_code': data['networkCode'],
+                'status': data['status'],
+                'duration_ms': data['durationInMillis'],
+                'cost': data['cost'],
+            },
+        )
+    except DatabaseError:
+        logger.exception('Failed to persist USSD session event')
+        return HttpResponse('Storage unavailable.', status=503, content_type='text/plain')
+    return _respond('OK')
 
 
 @csrf_exempt
@@ -155,7 +208,7 @@ def ussd_callback(request):
     try:
         if session_id:
             Prediction.objects.get_or_create(
-                ussd_session_key=hashlib.sha256(session_id.encode()).hexdigest(),
+                ussd_session_key=_session_key(session_id),
                 defaults=record,
             )
         else:

@@ -294,6 +294,24 @@ Then visit:
 * `http://127.0.0.1:8000/integrated/` — fuzzy + live weather
 * `http://127.0.0.1:8000/ensemble/`   — calibrated ML
 
+### Africa's Talking USSD callbacks
+
+After deploying and running `python manage.py migrate`, configure both HTTPS
+URLs on your production domain (include the trailing slashes):
+
+- Callback URL: `https://your-domain.example/ussd/`
+- Events URL: `https://your-domain.example/ussd/events/`
+
+The events endpoint accepts form or JSON POSTs with `sessionId`. Optional fields
+are `serviceCode`, `networkCode`, `status`, `durationInMillis` and `cost`.
+It returns `200 OK` for new and repeated notifications, keeping the first event
+per hashed session ID. A browser GET returns 405. Session events are visible
+in Django admin, not the public dataset. No phone number or menu text is saved.
+An event can exist without a forecast; gateway status is not a fishing outcome.
+Restrict access to the webhook at the proxy using provider-confirmed source
+addresses where available; the endpoint itself does not authenticate the sender.
+Verify field mappings with a real session before using the data for reporting.
+
 ### USSD evaluation
 
 Run `python manage.py migrate`, then open `/ussd/dashboard/`.
