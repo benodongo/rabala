@@ -1,154 +1,65 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
-
 {% block content %}
-<section class="bg-gradient-hero rounded-mat-lg overflow-hidden position-relative shadow-mat-2 border border-1" style="border-color: var(--ink-100);">
-    <div class="row g-4 align-items-center px-3 px-md-5 py-5">
-        <div class="col-lg-7 anim-rise">
-            <span class="chip"><span class="icon icon-xs">waves</span>Lake Victoria · Hybrid Forecasting</span>
-            <h1 class="mt-4">Forecasts grounded in <span class="gradient-text">heritage and science</span>.</h1>
-            <p class="mt-3 text-muted-2" style="font-size:1.05rem; max-width: 54ch;">
-                Fuzzy rules from Lake Victoria fishing elders, fused with a calibrated ML ensemble on live weather.
-            </p>
-            <div class="mt-4 d-flex flex-wrap gap-2">
-                <a href="{% url 'ensemble' %}" class="btn-mat btn-filled btn-lg"><span class="icon">bolt</span>Run Ensemble</a>
-                <a href="{% url 'how_it_works' %}" class="btn-mat btn-outline-mat btn-lg"><span class="icon">info</span>How it works</a>
-            </div>
-            <div class="row g-4 mt-3" style="max-width: 30rem;">
-                <div class="col-4">
-                    <div class="text-muted-2 small text-uppercase fw-bold" style="letter-spacing:.08em;font-size:.72rem;">Rules</div>
-                    <div class="display-6 fw-bold" style="font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink-900);" data-count="87">87</div>
-                </div>
-                <div class="col-4">
-                    <div class="text-muted-2 small text-uppercase fw-bold" style="letter-spacing:.08em;font-size:.72rem;">Classes</div>
-                    <div class="display-6 fw-bold" style="font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink-900);" data-count="4">4</div>
-                </div>
-                <div class="col-4">
-                    <div class="text-muted-2 small text-uppercase fw-bold" style="letter-spacing:.08em;font-size:.72rem;">Weather</div>
-                    <div class="display-6 fw-bold" style="font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink-900);">Live</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-5">
-            <div class="hero-card">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="chip">Sample forecast</span>
-                    <small class="text-muted-2">Kabuto · today</small>
-                </div>
-                <div class="hero-row"><span class="l"><span class="icon icon-sm">air</span>Wind</span><span class="r">Nyabukoba · 6.2 m/s</span></div>
-                <div class="hero-row"><span class="l"><span class="icon icon-sm">dark_mode</span>Moon</span><span class="r">Ascending</span></div>
-                <div class="hero-row"><span class="l"><span class="icon icon-sm">cloud</span>Cloud</span><span class="r">Light</span></div>
-                <div class="hero-row"><span class="l"><span class="icon icon-sm">thermostat</span>Body temp</span><span class="r">Warm</span></div>
-                <div class="verdict verdict-normal mt-3">
-                    <div class="verdict-icon"><span class="icon icon-fill icon-lg">task_alt</span></div>
-                    <div><p class="verdict-label">Verdict</p><p class="verdict-value">Normal</p></div>
-                </div>
-            </div>
+<section class="lake-hero">
+    <div>
+        <div class="eyebrow">Lake Victoria &nbsp; / &nbsp; Fishing field guide</div>
+        <h1>Read the wind.<br><span>Read the lake.</span></h1>
+        <p>Is it Genya, Kus or Nyabukoba? Start with the wind you know, then check what the weather means for your fishing trip.</p>
+        <div class="flex flex-wrap gap-4">
+            <a href="{% url 'ensemble' %}" class="btn-mat">Start a forecast <i class="icon" data-lucide="arrow-right" aria-hidden="true"></i></a>
+            <a href="{% url 'how_it_works' %}" class="btn-mat btn-glass">How it works</a>
         </div>
     </div>
 </section>
 
-<section class="mt-5 pt-4">
-    <div class="text-center mx-auto" style="max-width:560px;">
-        <span class="chip">Why PC-HEWS</span>
-        <h2 class="mt-3">Heritage, calibration, accountability</h2>
+<section class="forecast-options" aria-labelledby="options">
+    <div>
+        <h2 id="options">Before you set out</h2>
+        <a href="{% url 'indigenous' %}">
+            <span class="folio">01</span>
+            <div><h3>Indigenous forecast</h3><p>Read the wind, moon, clouds and warmth you feel.</p></div>
+            <i class="icon" data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
+        <a href="{% url 'integrated' %}">
+            <span class="folio">02</span>
+            <div><h3>Integrated forecast</h3><p>Check your observations against the weather at your fishing site.</p></div>
+            <i class="icon" data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
+        <a href="{% url 'ensemble' %}">
+            <span class="folio">03</span>
+            <div><h3>Ensemble forecast</h3><p>Compare the chances of Good, Normal, Risky and Bad conditions.</p></div>
+            <i class="icon" data-lucide="arrow-right" aria-hidden="true"></i>
+        </a>
     </div>
-    <div class="row g-4 mt-2">
-        <div class="col-md-4 reveal">
-            <div class="surface surface-accent surface-hover h-100 p-4">
-                <div class="icon-tile tile-lg"><span class="icon icon-fill icon-lg">spa</span></div>
-                <h3 class="mt-3">Heritage</h3>
-                <p class="mt-2 text-muted-2 small">Wind, moon, cloud and felt-temperature cues from Lake Victoria elders.</p>
-            </div>
-        </div>
-        <div class="col-md-4 reveal">
-            <div class="surface surface-accent acc-leaf surface-hover h-100 p-4">
-                <div class="icon-tile tile-lg leaf"><span class="icon icon-fill icon-lg">insights</span></div>
-                <h3 class="mt-3">Calibration</h3>
-                <p class="mt-2 text-muted-2 small">Random Forest + fuzzy posterior, calibrated cross-fit on live Open-Meteo data.</p>
-            </div>
-        </div>
-        <div class="col-md-4 reveal">
-            <div class="surface surface-accent acc-amber surface-hover h-100 p-4">
-                <div class="icon-tile tile-lg amber"><span class="icon icon-fill icon-lg">verified_user</span></div>
-                <h3 class="mt-3">Auditable</h3>
-                <p class="mt-2 text-muted-2 small">Every forecast logged with inputs, probabilities and model version.</p>
-            </div>
-        </div>
-    </div>
+    <figure class="site-chart">
+        <figcaption class="eyebrow">Fishing sites <span>Lake Victoria</span></figcaption>
+        <svg viewBox="0 0 380 230" role="img" aria-label="Sketch of the four preset locations: Kabuto, Entebbe, Kisumu and Mwanza. Not for navigation.">
+            <path fill="#9cd6ce" stroke="#2c877f" stroke-width="1.5" d="M84 77L95 62 98 45 112 51 119 29 129 41 139 25 150 47 161 37 167 46 181 31 194 41 201 35 219 51 236 44 267 60 255 70 281 57 292 57 276 66 260 76 247 74 253 87 243 91 258 99 271 125 260 123 247 136 250 147 244 151 231 144 221 164 207 175 196 200 185 173 171 184 161 205 151 187 135 179 128 156 104 162 96 138 104 114 91 102Z"/>
+            <path fill="#e5f2ec" d="M102 77l14 -15 9 4 -9 15zM132 63l5 -10 9 6 -8 11zM181 57l8 -8 8 15zM225 113l8 -14 4 12zM124 133l44 -8 -22 11zM212 154l13 -9 -5 11z"/>
+            <g fill="none" stroke="#296863">
+                <path d="M84 77H29M119 29l-9 -12H48M292 57h65M196 198l17 11h69"/>
+                <path d="M332 148v30m-6 -19 6 -11 6 11"/>
+            </g>
+            <g fill="#ffce71" stroke="#093d47" stroke-width="2">
+                <circle cx="84" cy="77" r="4"/><circle cx="119" cy="29" r="4"/>
+                <circle cx="292" cy="57" r="4"/><circle cx="196" cy="198" r="4"/>
+            </g>
+            <g fill="#092f3d" font-size="13" font-weight="600">
+                <text x="29" y="70">Kabuto</text><text x="48" y="13">Entebbe</text>
+                <text x="304" y="50">Kisumu</text><text x="225" y="202">Mwanza</text>
+                <text x="332" y="143" text-anchor="middle" font-size="11">N</text>
+            </g>
+        </svg>
+        <small>Preset sites for weather forecasts · Not for navigation</small>
+    </figure>
 </section>
-
-<section class="mt-5 pt-4">
-    <div class="text-center mx-auto" style="max-width:560px;">
-        <span class="chip chip-leaf">Forecasting modes</span>
-        <h2 class="mt-3">Pick the depth that fits</h2>
+<section class="report-link flex flex-wrap items-center gap-4">
+    <span class="icon-tile dark"><i class="icon icon-lg" data-lucide="chart-column" aria-hidden="true"></i></span>
+    <div class="me-auto">
+        <h3>USSD dashboard</h3>
+        <p class="text-sm mt-1">Compare predictions with reported outcomes and download records as CSV.</p>
     </div>
-    <div class="row g-4 mt-2">
-        <div class="col-lg-4 reveal">
-            <article class="surface surface-hover overflow-hidden h-100 d-flex flex-column">
-                <div class="p-4 d-flex align-items-center gap-3 text-white" style="background: linear-gradient(135deg, var(--brand-600), var(--brand-800));">
-                    <span class="icon-tile" style="background:rgba(255,255,255,.18);color:white;"><span class="icon icon-lg">dark_mode</span></span>
-                    <div><h3 class="text-white">Indigenous</h3><div class="small" style="color:rgba(255,255,255,.78);">Fuzzy only</div></div>
-                </div>
-                <div class="p-4 d-flex flex-column flex-grow-1">
-                    <ul class="list-unstyled m-0 small text-muted-2">
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>Wind, moon, cloud, body-temp</span></li>
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>87 Mamdani rules</span></li>
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>Runs offline</span></li>
-                    </ul>
-                    <a href="{% url 'indigenous' %}" class="btn-mat btn-tonal mt-4 align-self-start">Open<span class="icon icon-sm">arrow_forward</span></a>
-                </div>
-            </article>
-        </div>
-        <div class="col-lg-4 reveal">
-            <article class="surface surface-hover overflow-hidden h-100 d-flex flex-column">
-                <div class="p-4 d-flex align-items-center gap-3 text-white" style="background: linear-gradient(135deg, var(--brand-600), var(--leaf-600));">
-                    <span class="icon-tile" style="background:rgba(255,255,255,.18);color:white;"><span class="icon icon-lg">layers</span></span>
-                    <div><h3 class="text-white">Integrated</h3><div class="small" style="color:rgba(255,255,255,.78);">Fuzzy + live weather</div></div>
-                </div>
-                <div class="p-4 d-flex flex-column flex-grow-1">
-                    <ul class="list-unstyled m-0 small text-muted-2">
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>Indigenous + Open-Meteo</span></li>
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>Heuristic risk overlay</span></li>
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>Preset or custom coordinates</span></li>
-                    </ul>
-                    <a href="{% url 'integrated' %}" class="btn-mat btn-filled mt-4 align-self-start">Open<span class="icon icon-sm">arrow_forward</span></a>
-                </div>
-            </article>
-        </div>
-        <div class="col-lg-4 reveal">
-            <article class="surface surface-hover overflow-hidden h-100 d-flex flex-column">
-                <div class="p-4 d-flex align-items-center gap-3 text-white" style="background: linear-gradient(135deg, var(--leaf-600), var(--leaf-700));">
-                    <span class="icon-tile" style="background:rgba(255,255,255,.18);color:white;"><span class="icon icon-lg">neurology</span></span>
-                    <div><h3 class="text-white">Ensemble</h3><div class="small" style="color:rgba(255,255,255,.78);">Calibrated ML</div></div>
-                </div>
-                <div class="p-4 d-flex flex-column flex-grow-1">
-                    <ul class="list-unstyled m-0 small text-muted-2">
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>RF + fuzzy posterior</span></li>
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>Per-class confidence</span></li>
-                        <li class="d-flex gap-2 py-1"><span class="icon text-leaf icon-sm">check_circle</span><span>Tunable thresholds</span></li>
-                    </ul>
-                    <a href="{% url 'ensemble' %}" class="btn-mat btn-leaf mt-4 align-self-start">Open<span class="icon icon-sm">arrow_forward</span></a>
-                </div>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="mt-5 pt-4 reveal">
-    <div class="rounded-mat-lg overflow-hidden position-relative text-center text-white p-4 p-md-5 shadow-mat-4"
-         style="background: linear-gradient(135deg, #0f172a 0%, #193e92 50%, #0f172a 100%);">
-        <div class="position-absolute top-0 start-0 w-100 h-100" style="background:
-            radial-gradient(600px 300px at 15% 20%, rgba(52,121,246,.35), transparent 50%),
-            radial-gradient(600px 300px at 85% 80%, rgba(16,185,129,.30), transparent 50%);"></div>
-        <div class="position-relative">
-            <span class="chip chip-glass"><span class="icon icon-xs">explore</span>Ready when you are</span>
-            <h2 class="mt-3 text-white">Forecast in under a minute</h2>
-            <div class="d-flex gap-2 justify-content-center flex-wrap mt-4">
-                <a href="{% url 'ensemble' %}" class="btn-mat btn-filled btn-lg"><span class="icon">bolt</span>Run Ensemble</a>
-                <a href="{% url 'about' %}" class="btn-mat btn-glass btn-lg">About</a>
-            </div>
-        </div>
-    </div>
+    <a class="btn-mat btn-dark" href="{% url 'ussd_dashboard' %}">Explore data <i class="icon icon-sm" data-lucide="arrow-right" aria-hidden="true"></i></a>
 </section>
 {% endblock %}

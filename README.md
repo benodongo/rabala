@@ -265,6 +265,12 @@ collect real-world disagreement data and re-train.
 
 ## 6. Running the application
 
+The Django templates use Tailwind CSS, Lucide icons and Alpine.js. The
+dashboard loads Chart.js only when there are results. Compiled assets are
+included under `predictor/static/predictor`. After editing `frontend/` or
+changing template classes, run `npm ci` once and `npm run build` to regenerate
+the bundles before serving or collecting static files.
+
 ```bash
 # install
 python -m venv .venv
@@ -290,8 +296,8 @@ Then visit:
 
 ### USSD evaluation
 
-Run `python manage.py migrate`, then sign in at `/admin/` as a staff user
-with **View prediction** permission and open `/ussd/dashboard/`.
+Run `python manage.py migrate`, then open `/ussd/dashboard/`.
+Anyone can view individual USSD records and download CSV files without signing in.
 The dashboard and CSV use the same inclusive UTC dates, verdict and outcome
 filters. The download includes all matching pages, not just the visible rows.
 
@@ -301,7 +307,8 @@ gateway session ID prevents duplicate logging on retries when supplied.
 Neither phone numbers nor session keys are exported. Earlier indigenous records
 cannot reliably be separated by channel and are not included.
 
-With **Change prediction** permission, follow the outcome link for a known
+Sign in at `/admin/` as staff with **Change prediction** permission, then
+follow the dashboard's outcome link for a known
 record, enter the independently observed result in admin and save. The public
 feedback API does not edit USSD records. Accuracy is exact matches divided by
 reported outcomes only; missing outcomes are not errors. Use the record ID
@@ -340,9 +347,10 @@ predictor/
 ├── fuzzy_logic.py                       # 87-rule Mamdani engine, fuzzy_posterior
 ├── scientific.py                        # Open-Meteo client, ScientificModel,
 │                                        # EnsembleModel, integrate_predictions
-├── forms.py                             # Bootstrap-styled Django forms
+├── forms.py                             # Django forecast forms
 ├── views.py                             # indigenous / integrated / ensemble views
-├── templates/                           # Bootstrap + Material UI
+├── templates/                           # Shared navigation, forecasts and public dashboard
+├── static/predictor/                    # Lake Victoria theme and SVG artwork
 ├── data/fishing_data.csv                # training data
 ├── models/ensemble_model.joblib         # trained ensemble (v3)
 └── management/commands/

@@ -1,8 +1,6 @@
 import csv
 
 from django import forms
-from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth.decorators import permission_required
 from django.core.paginator import Paginator
 from django.db.models import Count
 from django.http import HttpResponse
@@ -43,8 +41,6 @@ def _export(records):
 
 
 @never_cache
-@staff_member_required
-@permission_required('predictor.view_prediction', raise_exception=True)
 @require_GET
 def ussd_dashboard(request):
     form = DashboardFilters(request.GET)

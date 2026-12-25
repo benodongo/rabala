@@ -5,123 +5,114 @@
 
 {% block content %}
 <div class="mx-auto" style="max-width: 1120px;">
-    <header class="text-center mb-5">
-        <span class="chip chip-leaf"><span class="icon icon-xs">neurology</span>Ensemble</span>
-        <h1 class="mt-4">Calibrated forecast with per-class confidence</h1>
-        <p class="mt-3 text-muted-2 mx-auto" style="max-width: 54ch;">Random Forest + fuzzy posterior, calibrated cross-fit.</p>
+    <header class="page-intro">
+        <span class="chip chip-leaf"><i class="icon icon-xs" data-lucide="brain-circuit" aria-hidden="true"></i>Ensemble</span>
+        <h1>Ensemble forecast</h1>
+        <p>Enter your observations and location to see the probability of each fishing verdict.</p>
     </header>
 
-    <section class="surface surface-accent acc-leaf p-4 p-lg-5">
-        <div class="d-flex align-items-center gap-2 mb-4"><span class="icon text-leaf">smart_toy</span><h3 class="mb-0">Prediction parameters</h3></div>
+    <section class="surface surface-accent acc-leaf p-5 sm:p-6 lg:p-9">
+        <div class="flex items-center gap-3 mb-6"><i class="icon text-leaf" data-lucide="bot" aria-hidden="true"></i><h3 class="mb-0">Prediction parameters</h3></div>
         <form method="post" data-persist="ensemble" novalidate>
             {% csrf_token %}
-            {% if form.non_field_errors %}<div class="alert-mat alert-danger form-nonfield-errors"><span class="icon">error</span><div class="small">{{ form.non_field_errors|join:" " }}</div></div>{% endif %}
+            {% if form.non_field_errors %}<div class="alert-mat alert-danger form-nonfield-errors"><i class="icon" data-lucide="circle-alert" aria-hidden="true"></i><div class="text-sm">{{ form.non_field_errors|join:" " }}</div></div>{% endif %}
 
-            <p class="small text-uppercase fw-bold text-muted-2 mb-3 d-flex align-items-center gap-2" style="letter-spacing:.08em;font-size:.72rem;"><span class="icon icon-xs">spa</span>Indigenous</p>
-            <div class="row g-4">
-                <div class="col-md-6 col-lg-3"><label class="field-label"><span class="icon icon-sm text-brand">air</span>{{ form.wind_type.label }}</label>{{ form.wind_type }}{% if form.wind_type.errors %}<div class="field-error">{{ form.wind_type.errors|join:" " }}</div>{% endif %}</div>
-                <div class="col-md-6 col-lg-3"><label class="field-label"><span class="icon icon-sm text-brand">dark_mode</span>{{ form.moon_phase.label }}</label>{{ form.moon_phase }}{% if form.moon_phase.errors %}<div class="field-error">{{ form.moon_phase.errors|join:" " }}</div>{% endif %}</div>
-                <div class="col-md-6 col-lg-3"><label class="field-label"><span class="icon icon-sm text-brand">cloud</span>{{ form.cloud_condition.label }}</label>{{ form.cloud_condition }}{% if form.cloud_condition.errors %}<div class="field-error">{{ form.cloud_condition.errors|join:" " }}</div>{% endif %}</div>
-                <div class="col-md-6 col-lg-3"><label class="field-label"><span class="icon icon-sm text-brand">thermostat</span>{{ form.body_temperature.label }}</label>{{ form.body_temperature }}{% if form.body_temperature.errors %}<div class="field-error">{{ form.body_temperature.errors|join:" " }}</div>{% endif %}</div>
+            <p class="text-sm uppercase font-bold text-muted-2 mb-4 flex items-center gap-3" style="letter-spacing:.08em;font-size:.72rem;"><i class="icon icon-xs" data-lucide="leaf" aria-hidden="true"></i>Indigenous</p>
+            <div class="grid grid-cols-12 gap-6">
+                <div class="col-span-12 md:col-span-6 lg:col-span-3"><label class="field-label" for="{{ form.wind_type.id_for_label }}"><i class="icon icon-sm text-brand" data-lucide="wind" aria-hidden="true"></i>{{ form.wind_type.label }}</label>{{ form.wind_type }}{% if form.wind_type.errors %}<div class="field-error">{{ form.wind_type.errors|join:" " }}</div>{% endif %}</div>
+                <div class="col-span-12 md:col-span-6 lg:col-span-3"><label class="field-label" for="{{ form.moon_phase.id_for_label }}"><i class="icon icon-sm text-brand" data-lucide="moon" aria-hidden="true"></i>{{ form.moon_phase.label }}</label>{{ form.moon_phase }}{% if form.moon_phase.errors %}<div class="field-error">{{ form.moon_phase.errors|join:" " }}</div>{% endif %}</div>
+                <div class="col-span-12 md:col-span-6 lg:col-span-3"><label class="field-label" for="{{ form.cloud_condition.id_for_label }}"><i class="icon icon-sm text-brand" data-lucide="cloud" aria-hidden="true"></i>{{ form.cloud_condition.label }}</label>{{ form.cloud_condition }}{% if form.cloud_condition.errors %}<div class="field-error">{{ form.cloud_condition.errors|join:" " }}</div>{% endif %}</div>
+                <div class="col-span-12 md:col-span-6 lg:col-span-3"><label class="field-label" for="{{ form.body_temperature.id_for_label }}"><i class="icon icon-sm text-brand" data-lucide="thermometer" aria-hidden="true"></i>{{ form.body_temperature.label }}</label>{{ form.body_temperature }}{% if form.body_temperature.errors %}<div class="field-error">{{ form.body_temperature.errors|join:" " }}</div>{% endif %}</div>
             </div>
 
-            <hr class="my-4" style="border-color: var(--ink-100);">
+            <hr class="my-6" style="border-color: var(--ink-100);">
 
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                <p class="small text-uppercase fw-bold text-muted-2 m-0 d-flex align-items-center gap-2" style="letter-spacing:.08em;font-size:.72rem;"><span class="icon icon-xs">location_on</span>Location</p>
-                <button type="button" data-geolocate class="btn-mat btn-tonal btn-sm"><span class="icon icon-sm">my_location</span>Use my location</button>
+            <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+                <p class="text-sm uppercase font-bold text-muted-2 m-0 flex items-center gap-3" style="letter-spacing:.08em;font-size:.72rem;"><i class="icon icon-xs" data-lucide="map-pin" aria-hidden="true"></i>Location</p>
+                <button type="button" data-geolocate class="btn-mat btn-tonal btn-sm"><i class="icon icon-sm" data-lucide="locate" aria-hidden="true"></i>Use my location</button>
             </div>
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <label class="field-label"><span class="icon icon-sm text-brand">place</span>{{ form.location.label }}</label>
+            <div class="grid grid-cols-12 gap-6">
+                <div class="col-span-12 md:col-span-6">
+                    <label class="field-label" for="{{ form.location.id_for_label }}"><i class="icon icon-sm text-brand" data-lucide="map-pin" aria-hidden="true"></i>{{ form.location.label }}</label>
                     {{ form.location }}
                     {% if form.location.errors %}<div class="field-error">{{ form.location.errors|join:" " }}</div>{% endif %}
                 </div>
-                <div class="col-md-6 col-lg-3"><label class="field-label"><span class="icon icon-sm text-brand">explore</span>{{ form.latitude.label }}</label>{{ form.latitude }}{% if form.latitude.errors %}<div class="field-error">{{ form.latitude.errors|join:" " }}</div>{% endif %}</div>
-                <div class="col-md-6 col-lg-3"><label class="field-label"><span class="icon icon-sm text-brand">explore</span>{{ form.longitude.label }}</label>{{ form.longitude }}{% if form.longitude.errors %}<div class="field-error">{{ form.longitude.errors|join:" " }}</div>{% endif %}</div>
+                <div class="col-span-12 md:col-span-6 lg:col-span-3"><label class="field-label" for="{{ form.latitude.id_for_label }}"><i class="icon icon-sm text-brand" data-lucide="compass" aria-hidden="true"></i>{{ form.latitude.label }}</label>{{ form.latitude }}{% if form.latitude.errors %}<div class="field-error">{{ form.latitude.errors|join:" " }}</div>{% endif %}</div>
+                <div class="col-span-12 md:col-span-6 lg:col-span-3"><label class="field-label" for="{{ form.longitude.id_for_label }}"><i class="icon icon-sm text-brand" data-lucide="compass" aria-hidden="true"></i>{{ form.longitude.label }}</label>{{ form.longitude }}{% if form.longitude.errors %}<div class="field-error">{{ form.longitude.errors|join:" " }}</div>{% endif %}</div>
             </div>
 
-            <div class="mt-4 d-flex justify-content-center">
-                <button type="submit" class="btn-mat btn-leaf btn-lg"><span class="icon">bolt</span>Run ensemble</button>
+            <div class="mt-6 flex justify-center">
+                <button type="submit" class="btn-mat btn-leaf btn-lg"><i class="icon" data-lucide="zap" aria-hidden="true"></i>Run ensemble</button>
             </div>
         </form>
     </section>
 
     {% if ensemble_pred %}
     {% with ik_v=ik_result.0 %}
-    <div data-results class="row g-4 mt-2 anim-rise">
-        <div class="col-md-6">
-            <article class="surface surface-accent p-4 h-100">
-                <div class="d-flex align-items-center gap-2 mb-3"><span class="icon text-brand">dark_mode</span><h3 class="mb-0">Indigenous reading</h3></div>
-                <div class="verdict {% if ik_v == 'Good' %}verdict-good{% elif ik_v == 'Normal' %}verdict-normal{% elif ik_v == 'Risky' %}verdict-risky{% else %}verdict-bad{% endif %} mb-3">
-                    <div class="verdict-icon"><span class="icon icon-fill icon-lg">task_alt</span></div>
+    <div data-results class="grid grid-cols-12 gap-6 mt-2 anim-rise">
+        <div class="col-span-12 md:col-span-6">
+            <article class="surface surface-accent p-5 sm:p-6 h-full">
+                <div class="flex items-center gap-3 mb-4"><i class="icon text-brand" data-lucide="moon" aria-hidden="true"></i><h3 class="mb-0">Indigenous reading</h3></div>
+                <div class="verdict {% if ik_v == 'Good' %}verdict-good{% elif ik_v == 'Normal' %}verdict-normal{% elif ik_v == 'Risky' %}verdict-risky{% else %}verdict-bad{% endif %} mb-4">
+                    <div class="verdict-icon"><i class="icon icon-fill icon-lg" data-lucide="circle-check" aria-hidden="true"></i></div>
                     <div><p class="verdict-label">Safety assessment</p><p class="verdict-value">{{ ik_v }}</p></div>
                 </div>
-                <div class="row g-3">
-                    <div class="col-6"><div class="metric"><p class="metric-label"><span class="icon icon-xs text-brand">air</span>Wind</p><p class="metric-value">{{ ik_result.1 }}</p></div></div>
-                    <div class="col-6"><div class="metric"><p class="metric-label"><span class="icon icon-xs text-brand">thermostat</span>Temp</p><p class="metric-value">{{ ik_result.2 }}</p></div></div>
-                    <div class="col-12"><div class="metric"><p class="metric-label"><span class="icon icon-xs text-brand">rainy</span>Rainfall</p><p class="metric-value">{{ ik_result.3 }}</p></div></div>
+                <div class="grid grid-cols-12 gap-4">
+                    <div class="col-span-6"><div class="metric"><p class="metric-label"><i class="icon icon-xs text-brand" data-lucide="wind" aria-hidden="true"></i>Wind</p><p class="metric-value">{{ ik_result.1 }}</p></div></div>
+                    <div class="col-span-6"><div class="metric"><p class="metric-label"><i class="icon icon-xs text-brand" data-lucide="thermometer" aria-hidden="true"></i>Temp</p><p class="metric-value">{{ ik_result.2 }}</p></div></div>
+                    <div class="col-span-12"><div class="metric"><p class="metric-label"><i class="icon icon-xs text-brand" data-lucide="cloud-rain" aria-hidden="true"></i>Rainfall</p><p class="metric-value">{{ ik_result.3 }}</p></div></div>
                 </div>
             </article>
         </div>
 
-        <div class="col-md-6">
-            <article class="surface surface-accent acc-leaf p-4 h-100">
-                <div class="d-flex align-items-center gap-2 mb-3"><span class="icon text-leaf">satellite_alt</span><h3 class="mb-0">Live weather</h3></div>
+        <div class="col-span-12 md:col-span-6">
+            <article class="surface surface-accent acc-leaf p-5 sm:p-6 h-full">
+                <div class="flex items-center gap-3 mb-4"><i class="icon text-leaf" data-lucide="satellite" aria-hidden="true"></i><h3 class="mb-0">Live weather</h3></div>
                 {% if sci_data %}
-                <div class="row g-3">
-                    <div class="col-6"><div class="metric"><p class="metric-label"><span class="icon icon-xs text-leaf">device_thermostat</span>Temperature</p><p class="metric-value">{{ sci_data.temp }}°C</p></div></div>
-                    <div class="col-6"><div class="metric"><p class="metric-label"><span class="icon icon-xs text-leaf">water_drop</span>Humidity</p><p class="metric-value">{{ sci_data.humidity }}%</p></div></div>
-                    <div class="col-6"><div class="metric"><p class="metric-label"><span class="icon icon-xs text-leaf">rainy</span>Precipitation</p><p class="metric-value">{{ sci_data.precipitation }} mm</p></div></div>
-                    <div class="col-6"><div class="metric"><p class="metric-label"><span class="icon icon-xs text-leaf">air</span>Wind speed</p><p class="metric-value">{{ sci_data.wind_speed }} m/s</p></div></div>
+                <div class="grid grid-cols-12 gap-4">
+                    <div class="col-span-6"><div class="metric"><p class="metric-label"><i class="icon icon-xs text-leaf" data-lucide="thermometer" aria-hidden="true"></i>Temperature</p><p class="metric-value">{{ sci_data.temp }}°C</p></div></div>
+                    <div class="col-span-6"><div class="metric"><p class="metric-label"><i class="icon icon-xs text-leaf" data-lucide="droplet" aria-hidden="true"></i>Humidity</p><p class="metric-value">{{ sci_data.humidity }}%</p></div></div>
+                    <div class="col-span-6"><div class="metric"><p class="metric-label"><i class="icon icon-xs text-leaf" data-lucide="cloud-rain" aria-hidden="true"></i>Precipitation</p><p class="metric-value">{{ sci_data.precipitation }} mm</p></div></div>
+                    <div class="col-span-6"><div class="metric"><p class="metric-label"><i class="icon icon-xs text-leaf" data-lucide="wind" aria-hidden="true"></i>Wind speed</p><p class="metric-value">{{ sci_data.wind_speed }} m/s</p></div></div>
                 </div>
-                {% if sci_data.fetched_at %}<p class="mt-3 small text-muted-2 d-flex align-items-center gap-1"><span class="icon icon-xs">schedule</span>Fetched {{ sci_data.fetched_at }}</p>{% endif %}
+                {% if sci_data.fetched_at %}<p class="mt-4 text-sm text-muted-2 flex items-center gap-1"><i class="icon icon-xs" data-lucide="clock" aria-hidden="true"></i>Fetched {{ sci_data.fetched_at }}</p>{% endif %}
                 {% else %}
-                <div class="alert-mat alert-warning"><span class="icon">warning</span><div class="small">Scientific data currently unavailable.</div></div>
+                <div class="alert-mat alert-warning"><i class="icon" data-lucide="triangle-alert" aria-hidden="true"></i><div class="text-sm">Scientific data currently unavailable.</div></div>
                 {% endif %}
             </article>
         </div>
     </div>
 
-    <section class="surface surface-accent acc-sky mt-4 p-4 p-lg-5 anim-rise">
-        <div class="d-flex align-items-center gap-2 mb-3"><span class="icon text-sky">neurology</span><h3 class="mb-0">Ensemble verdict</h3></div>
+    <section class="surface surface-accent acc-sky mt-6 p-5 sm:p-6 lg:p-9 anim-rise">
+        <div class="flex items-center gap-3 mb-4"><i class="icon text-sky" data-lucide="brain-circuit" aria-hidden="true"></i><h3 class="mb-0">Ensemble verdict</h3></div>
 
-        <div class="row g-4 align-items-stretch">
-            <div class="col-md-5">
-                <div class="verdict {% if ensemble_pred == 'Good' %}verdict-good{% elif ensemble_pred == 'Normal' %}verdict-normal{% elif ensemble_pred == 'Risky' %}verdict-risky{% else %}verdict-bad{% endif %} h-100">
+        <div class="grid grid-cols-12 gap-6 items-stretch">
+            <div class="col-span-12 md:col-span-5">
+                <div class="verdict {% if ensemble_pred == 'Good' %}verdict-good{% elif ensemble_pred == 'Normal' %}verdict-normal{% elif ensemble_pred == 'Risky' %}verdict-risky{% else %}verdict-bad{% endif %} h-full">
                     <div class="verdict-icon">
-                        <span class="icon icon-fill icon-lg">
-                            {% if ensemble_pred == 'Good' %}check_circle
-                            {% elif ensemble_pred == 'Normal' %}info
-                            {% elif ensemble_pred == 'Risky' %}warning
-                            {% else %}dangerous{% endif %}
-                        </span>
+                        <i class="icon icon-lg" data-lucide="{% if ensemble_pred == 'Good' %}circle-check{% elif ensemble_pred == 'Normal' %}info{% elif ensemble_pred == 'Risky' %}triangle-alert{% else %}octagon-alert{% endif %}" aria-hidden="true"></i>
                     </div>
                     <div>
                         <p class="verdict-label">Predicted class</p>
                         <p class="verdict-value">{{ ensemble_pred }}</p>
-                        {% if top_confidence %}<p class="small text-muted-2 mt-1 mb-0">Top confidence {{ top_confidence|floatformat:2 }}</p>{% endif %}
+                        {% if top_confidence %}<p class="text-sm text-muted-2 mt-1 mb-0">Top confidence {{ top_confidence|floatformat:2 }}</p>{% endif %}
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-7">
-                <p class="fs-5 mb-3">{{ ensemble_str }}</p>
+            <div class="col-span-12 md:col-span-7">
+                <p class="text-xl mb-4">{{ ensemble_str }}</p>
                 {% if probabilities %}
-                <p class="small text-uppercase fw-bold text-muted-2 mb-3" style="letter-spacing:.08em;font-size:.72rem;">Calibrated probability per class</p>
-                <div class="d-flex flex-column gap-3">
+                <p class="text-sm uppercase font-bold text-muted-2 mb-4" style="letter-spacing:.08em;font-size:.72rem;">Calibrated probability per class</p>
+                <div class="flex flex-col gap-4">
                     {% for cls, p in probabilities %}
                     <div>
                         <div class="conf-head">
-                            <span class="fw-semibold">{{ cls }}</span>
-                            <span class="text-muted-2 font-monospace">{{ p|floatformat:3 }}</span>
+                            <span class="font-semibold">{{ cls }}</span>
+                            <span class="text-muted-2 font-mono">{{ p|floatformat:3 }}</span>
                         </div>
                         <div class="conf-bar">
-                            <div class="conf-fill
-                                {% if cls == 'Good' %}fill-good
-                                {% elif cls == 'Normal' %}fill-normal
-                                {% elif cls == 'Risky' %}fill-risky
-                                {% else %}fill-bad{% endif %}"
+                            <div class="conf-fill {% if cls == 'Good' %}fill-good {% elif cls == 'Normal' %}fill-normal {% elif cls == 'Risky' %}fill-risky {% else %}fill-bad{% endif %}"
                                 style="width: {% widthratio p 1 100 %}%"></div>
                         </div>
                     </div>
@@ -131,19 +122,17 @@
             </div>
         </div>
 
-        <hr class="my-4" style="border-color: var(--ink-100);">
+        <hr class="my-6" style="border-color: var(--ink-100);">
 
-        <p class="small text-uppercase fw-bold text-muted-2 mb-3 d-flex align-items-center gap-2" style="letter-spacing:.08em;font-size:.72rem;"><span class="icon icon-xs">speed</span>Overall risk score</p>
+        <p class="text-sm uppercase font-bold text-muted-2 mb-4 flex items-center gap-3" style="letter-spacing:.08em;font-size:.72rem;"><i class="icon icon-xs" data-lucide="gauge" aria-hidden="true"></i>Overall risk score</p>
         <div class="risk-meter" style="--risk-pos: {% widthratio ensemble_risk 1 100 %}%;"></div>
-        <div class="d-flex justify-content-between small text-muted-2 mt-2"><span>Low risk</span><span>Moderate</span><span>High risk</span></div>
+        <div class="flex justify-between text-sm text-muted-2 mt-2"><span>Low risk</span><span>Moderate</span><span>High risk</span></div>
 
-        <div class="alert-mat mt-4 {% if ensemble_risk < 0.4 %}alert-success{% elif ensemble_risk < 0.7 %}alert-warning{% else %}alert-danger{% endif %}">
-            <span class="icon icon-lg">
-                {% if ensemble_risk < 0.4 %}check_circle{% elif ensemble_risk < 0.7 %}warning{% else %}dangerous{% endif %}
-            </span>
+        <div class="alert-mat mt-6 {% if ensemble_risk < 0.4 %}alert-success{% elif ensemble_risk < 0.7 %}alert-warning{% else %}alert-danger{% endif %}">
+            <i class="icon icon-lg" data-lucide="{% if ensemble_risk < 0.4 %}circle-check{% elif ensemble_risk < 0.7 %}triangle-alert{% else %}octagon-alert{% endif %}" aria-hidden="true"></i>
             <div>
-                <p class="fw-semibold mb-1">{% if ensemble_risk < 0.4 %}Low risk{% elif ensemble_risk < 0.7 %}Moderate risk{% else %}High risk{% endif %}</p>
-                {% if model_version %}<p class="small mb-0">Model {{ model_version }}</p>{% endif %}
+                <p class="font-semibold mb-1">{% if ensemble_risk < 0.4 %}Low risk{% elif ensemble_risk < 0.7 %}Moderate risk{% else %}High risk{% endif %}</p>
+                {% if model_version %}<p class="text-sm mb-0">Model {{ model_version }}</p>{% endif %}
             </div>
         </div>
     </section>

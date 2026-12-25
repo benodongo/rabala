@@ -1,4 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
+{% block extra_scripts %}
+{% if total %}
+{{ rows|json_script:"verdict-counts" }}
+<script defer src="{% static 'predictor/report.js' %}"></script>
+{% endif %}
+{% endblock %}
 {% block title %}USSD dashboard{% endblock %}
 {% block extra_head %}
 <style>
@@ -9,10 +16,11 @@
 .evaluation label { flex: 1 1 150px; font-weight: 600; }
 .evaluation :is(input,select) { display: block; width: 100%; background: white; color: var(--ink-900);
     margin-top: 5px; border: 1px solid var(--ink-200); padding: 9px; border-radius: 10px; height: 42px; }
-.evaluation .metrics { background: linear-gradient(115deg,#112c54,#164985 65%,#086d78); color: white;
-    display: grid; gap: 20px; grid-template-columns: repeat(4,1fr); border-radius: 20px; }
+.evaluation .metrics { background: linear-gradient(115deg,var(--ink-900),var(--brand-800) 65%,var(--brand-700)); color: white;
+    display: grid; gap: 20px; grid-template-columns: repeat(4,1fr); border-radius: var(--r-xl); }
+.metrics > div { border-left: 2px solid #70d9c8; padding-left: 14px; font-size: .88rem; }
 .metrics strong { display: block; font-size: clamp(1.6rem,3vw,2.35rem); letter-spacing: -.04em; }
-.evaluation .metrics small { color: #c7e3ff; }
+.evaluation .metrics small { color: #c3e6e4; }
 .evaluation .plots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
 .Good { --tone: #098569; } .Normal { --tone: #326bdf; }
 .Risky { --tone: #db8508; } .Bad { --tone: #dc465a; }
@@ -25,7 +33,9 @@
 .matrix td { background: #f5f7fb; border-radius: 8px; }
 .matrix td.match { background: #d4f7ec; color: #09634d; font-weight: 700; }
 .matrix td.miss { background: #ffe5df; color: #98342b; }
-.evaluation .verdict::before { content: ""; display: inline-block; background: var(--tone);
+.evaluation thead { background: var(--ink-50); }
+.evaluation tbody tr:hover { background: var(--brand-50); }
+.evaluation .log-verdict::before { content: ""; display: inline-block; background: var(--tone);
     width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 @media(max-width: 900px) {
     .evaluation .plots { grid-template-columns: 100%; gap: 0; }
@@ -35,24 +45,24 @@
 {% endblock %}
 {% block content %}
 <div class="evaluation">
-    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-4">
+    <div class="flex flex-wrap gap-4 items-center justify-between mb-6">
         <div>
-            <small class="text-primary fw-bold">LAKE VICTORIA &nbsp; / &nbsp; INDIGENOUS MODEL</small>
+            <div class="eyebrow">Lake Victoria / Indigenous model</div>
             <h1 class="mt-2 mb-0">USSD predictions</h1>
         </div>
         {% if not form.errors %}
         <a class="btn-mat btn-filled" href="{% querystring download='csv' page=None %}">
-            <span class="icon" aria-hidden="true">download</span>Download CSV ({{ total }})
+            <i class="icon" data-lucide="download" aria-hidden="true"></i>Download CSV ({{ total }})
         </a>
         {% endif %}
     </div>
-    <form method="get" class="surface d-flex flex-wrap align-items-end gap-3">
+    <form method="get" class="surface flex flex-wrap items-end gap-4">
         {% for field in form %}
         <label>{{ field.label }}{{ field }}{{ field.errors }}</label>
         {% endfor %}
         <button class="btn-mat btn-dark" type="submit">Apply filters</button>
         <a class="btn-mat btn-ghost" href="{% url 'ussd_dashboard' %}">Reset</a>
-        <div class="text-danger">{{ form.non_field_errors }}</div>
+        <div class="text-red-800">{{ form.non_field_errors }}</div>
     </form>
     {% if not form.errors %}
     <section class="metrics">
@@ -66,20 +76,28 @@
         <section class="surface">
             <h2>Predicted verdicts</h2>
             <small>Share of all matching predictions</small>
+            <div class="mt-4 flex flex-wrap items-center gap-6">
+            <div class="relative mx-auto hidden size-40" id="chart-frame">
+                <canvas id="verdict-chart" aria-hidden="true"></canvas>
+                <span class="pointer-events-none absolute inset-0 grid place-items-center text-xl font-bold text-lake">{{ total }}</span>
+            </div>
+            <div class="min-w-40 flex-1">
             {% for row in rows %}
-            <div class="{{ row.label }} mt-3">
-                <div class="d-flex justify-content-between">
+            <div class="{{ row.label }} mt-4">
+                <div class="flex justify-between">
                     <b>{{ row.label }}</b><span>{{ row.number }} &nbsp; <small>{{ row.share }}%</small></span>
                 </div>
                 <div class="track"><div style="width:{{ row.share|floatformat:'1u' }}%"></div></div>
             </div>
             {% endfor %}
+            </div>
+            </div>
         </section>
         <section class="surface">
             <h2>Predicted vs. reported</h2>
             {% if reported %}
             <small>Rows show predictions. Columns show reported outcomes.</small>
-            <div class="table-responsive">
+            <div class="overflow-x-auto">
                 <table class="matrix mt-2" aria-label="Confusion matrix">
                     <thead><tr><th>Verdict</th>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
                     <tbody>
@@ -94,14 +112,14 @@
                 </table>
             </div>
             {% else %}
-            <p class="mt-4">No reported outcomes in this selection. Accuracy will appear once a prediction has an observed result.</p>
+            <p class="mt-6">No reported outcomes in this selection. Accuracy will appear once a prediction has an observed result.</p>
             {% endif %}
         </section>
     </div>
     <section class="surface">
         <h2>Prediction log</h2>
         <small>Newest first &middot; Dates in UTC{% if perms.predictor.change_prediction %} &middot; Select an outcome to update it in admin.{% endif %}</small>
-        <div class="table-responsive mt-3">
+        <div class="overflow-x-auto mt-4">
             <table>
                 <thead><tr><th>ID</th><th>Time (UTC)</th><th>Wind</th><th>Moon</th><th>Clouds</th><th>Body temp.</th>
                     <th>Verdict</th><th>Expected wind</th><th>Rain</th><th>Outcome</th></tr></thead>
@@ -111,7 +129,7 @@
                     <td>{{ record.pk }}</td><td>{{ record.created_at|date:"d M Y H:i" }}</td>
                     <td>{{ record.wind_type }}</td><td>{{ record.moon_phase }}</td>
                     <td>{{ record.cloud_condition }}</td><td>{{ record.body_temperature }}</td>
-                    <td class="verdict {{ record.final_label }}">{{ record.final_label }}</td>
+                    <td class="log-verdict {{ record.final_label }}">{{ record.final_label }}</td>
                     <td>{{ record.expected_wind }}</td><td>{{ record.expected_rain }}</td>
                     <td>{% if perms.predictor.change_prediction %}
                         <a href="{% url 'admin:predictor_prediction_change' record.pk %}">{{ record.actual_outcome|default:"Add outcome" }}</a>
@@ -122,7 +140,7 @@
             </table>
         </div>
         {% if page.has_other_pages %}
-        <nav class="d-flex justify-content-center gap-3 mt-3">
+        <nav class="flex justify-center gap-4 mt-4">
             {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
             Page {{ page.number }} of {{ page.paginator.num_pages }}
             {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}

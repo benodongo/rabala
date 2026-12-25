@@ -3,65 +3,65 @@
 
 {% block content %}
 <div class="mx-auto" style="max-width: 1180px;">
-    <header class="text-center mb-5">
-        <span class="chip"><span class="icon icon-xs">info</span>About</span>
-        <h1 class="mt-4">Tradition, paired with science</h1>
-        <p class="mt-3 text-muted-2 mx-auto" style="max-width: 54ch;">PC-HEWS operationalises Lake Victoria fishing knowledge alongside calibrated machine learning.</p>
+    <header class="page-intro">
+        <span class="chip"><i class="icon icon-xs" data-lucide="info" aria-hidden="true"></i>About</span>
+        <h1>About PC-HEWS</h1>
+        <p>Lake Victoria fishing communities share knowledge that guides our forecasts alongside weather data and machine learning.</p>
     </header>
 
-    <section class="surface overflow-hidden mb-4">
-        <div class="row g-0">
-            <div class="col-md-5" style="min-height: 280px; background-image: url('https://images.unsplash.com/photo-1566438480900-0609be27a4be?auto=format&fit=crop&w=1000&q=80'); background-size: cover; background-position: center;"></div>
-            <div class="col-md-7 p-4 p-lg-5">
+    <section class="surface overflow-hidden mb-6">
+        <div class="grid grid-cols-12 gap-0">
+            <div class="col-span-12 md:col-span-5" style="min-height: 280px; background-image: url('https://images.unsplash.com/photo-1566438480900-0609be27a4be?auto=format&fit=crop&w=1000&q=80'); background-size: cover; background-position: center;"></div>
+            <div class="col-span-12 md:col-span-7 p-5 sm:p-6 lg:p-9">
                 <h3 class="text-brand">Mission</h3>
-                <p class="mt-3">Preserve indigenous weather knowledge and pair it with rigorous methods so forecasts are both rooted and reliable.</p>
+                <p class="mt-4">Preserve indigenous weather knowledge and pair it with rigorous methods so forecasts are both rooted and reliable.</p>
 
-                <ul class="list-unstyled mt-4 d-flex flex-column gap-3 mb-0">
-                    <li class="d-flex align-items-start gap-3">
-                        <span class="icon-tile"><span class="icon icon-fill">waves</span></span>
-                        <div><p class="fw-semibold mb-1">Protect communities</p><p class="small text-muted-2 mb-0">Cut fishing accidents with local, relevant forecasts.</p></div>
+                <ul class="list-none mt-6 flex flex-col gap-4 mb-0">
+                    <li class="flex items-start gap-4">
+                        <span class="icon-tile"><i class="icon icon-fill" data-lucide="waves" aria-hidden="true"></i></span>
+                        <div><p class="font-semibold mb-1">Protect communities</p><p class="text-sm text-muted-2 mb-0">Cut fishing accidents with local, relevant forecasts.</p></div>
                     </li>
-                    <li class="d-flex align-items-start gap-3">
-                        <span class="icon-tile leaf"><span class="icon icon-fill">menu_book</span></span>
-                        <div><p class="fw-semibold mb-1">Preserve knowledge</p><p class="small text-muted-2 mb-0">Document and digitise elder forecasting methods.</p></div>
+                    <li class="flex items-start gap-4">
+                        <span class="icon-tile leaf"><i class="icon icon-fill" data-lucide="book-open" aria-hidden="true"></i></span>
+                        <div><p class="font-semibold mb-1">Preserve knowledge</p><p class="text-sm text-muted-2 mb-0">Document and digitise elder forecasting methods.</p></div>
                     </li>
-                    <li class="d-flex align-items-start gap-3">
-                        <span class="icon-tile amber"><span class="icon icon-fill">insights</span></span>
-                        <div><p class="fw-semibold mb-1">Improve accuracy</p><p class="small text-muted-2 mb-0">Combine both systems with calibrated ML.</p></div>
+                    <li class="flex items-start gap-4">
+                        <span class="icon-tile amber"><i class="icon icon-fill" data-lucide="chart-line" aria-hidden="true"></i></span>
+                        <div><p class="font-semibold mb-1">Improve accuracy</p><p class="text-sm text-muted-2 mb-0">Combine both systems with calibrated ML.</p></div>
                     </li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <div class="row g-4">
-        <div class="col-md-6 reveal">
-            <article class="surface surface-accent p-4 p-lg-5 h-100">
-                <div class="d-flex align-items-center gap-2 mb-3"><span class="icon text-brand">history</span><h3 class="mb-0">Story</h3></div>
+    <div class="grid grid-cols-12 gap-6">
+        <div class="col-span-12 md:col-span-6 reveal">
+            <article class="surface surface-accent p-5 sm:p-6 lg:p-9 h-full">
+                <div class="flex items-center gap-3 mb-4"><i class="icon text-brand" data-lucide="history" aria-hidden="true"></i><h3 class="mb-0">Story</h3></div>
                 <p>Started as field research documenting how elders read wind, moon, cloud and felt temperature.</p>
-                <p class="mt-3">Elicitation sessions across Kenya, Uganda and Tanzania were translated into a fuzzy rule base, then paired with calibrated ML on Open-Meteo data.</p>
-                <p class="mt-3 mb-0">Today the platform serves a growing set of communities with daily forecasts.</p>
+                <p class="mt-4">Elicitation sessions across Kenya, Uganda and Tanzania were translated into a fuzzy rule base, then paired with calibrated ML on Open-Meteo data.</p>
+                <p class="mt-4 mb-0">Today the platform serves a growing set of communities with daily forecasts.</p>
             </article>
         </div>
-        <div class="col-md-6 reveal">
-            <article class="surface surface-accent acc-leaf p-4 p-lg-5 h-100">
-                <div class="d-flex align-items-center gap-2 mb-3"><span class="icon text-leaf">groups</span><h3 class="mb-0">Team</h3></div>
-                <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
-                    <li class="d-flex align-items-start gap-3"><span class="icon-tile leaf"><span class="icon">work</span></span><div><p class="fw-semibold mb-1">Multidisciplinary experts</p><p class="small text-muted-2 mb-0">Meteorology, anthropology, data science.</p></div></li>
-                    <li class="d-flex align-items-start gap-3"><span class="icon-tile leaf"><span class="icon">handshake</span></span><div><p class="fw-semibold mb-1">Community partners</p><p class="small text-muted-2 mb-0">Knowledge holders across the basin.</p></div></li>
-                    <li class="d-flex align-items-start gap-3"><span class="icon-tile leaf"><span class="icon">code</span></span><div><p class="fw-semibold mb-1">Engineering</p><p class="small text-muted-2 mb-0">Accessible prediction tooling.</p></div></li>
+        <div class="col-span-12 md:col-span-6 reveal">
+            <article class="surface surface-accent acc-leaf p-5 sm:p-6 lg:p-9 h-full">
+                <div class="flex items-center gap-3 mb-4"><i class="icon text-leaf" data-lucide="users" aria-hidden="true"></i><h3 class="mb-0">Team</h3></div>
+                <ul class="list-none flex flex-col gap-4 mb-0">
+                    <li class="flex items-start gap-4"><span class="icon-tile leaf"><i class="icon" data-lucide="briefcase" aria-hidden="true"></i></span><div><p class="font-semibold mb-1">Multidisciplinary experts</p><p class="text-sm text-muted-2 mb-0">Meteorology, anthropology, data science.</p></div></li>
+                    <li class="flex items-start gap-4"><span class="icon-tile leaf"><i class="icon" data-lucide="handshake" aria-hidden="true"></i></span><div><p class="font-semibold mb-1">Community partners</p><p class="text-sm text-muted-2 mb-0">Knowledge holders across the basin.</p></div></li>
+                    <li class="flex items-start gap-4"><span class="icon-tile leaf"><i class="icon" data-lucide="code" aria-hidden="true"></i></span><div><p class="font-semibold mb-1">Engineering</p><p class="text-sm text-muted-2 mb-0">Accessible prediction tooling.</p></div></li>
                 </ul>
             </article>
         </div>
     </div>
 
-    <section class="surface surface-accent acc-sky mt-4 p-4 p-lg-5 reveal">
-        <div class="d-flex align-items-center gap-2 mb-4"><span class="icon text-sky">map</span><h3 class="mb-0">Indicators</h3></div>
-        <div class="row g-3">
-            <div class="col-sm-6 col-lg-3"><div class="metric text-center"><p class="metric-label justify-content-center">Goal reduction</p><p class="metric-value display-6"><span data-count="45" data-suffix="%">45%</span></p><p class="small text-muted-2 mt-1 mb-0">fishing accidents</p></div></div>
-            <div class="col-sm-6 col-lg-3"><div class="metric text-center"><p class="metric-label justify-content-center">Communities</p><p class="metric-value display-6"><span data-count="62">62</span></p><p class="small text-muted-2 mt-1 mb-0">served</p></div></div>
-            <div class="col-sm-6 col-lg-3"><div class="metric text-center"><p class="metric-label justify-content-center">Parameters</p><p class="metric-value display-6"><span data-count="214">214</span></p><p class="small text-muted-2 mt-1 mb-0">documented</p></div></div>
-            <div class="col-sm-6 col-lg-3"><div class="metric text-center"><p class="metric-label justify-content-center">Accuracy</p><p class="metric-value display-6"><span data-count="89" data-suffix="%">89%</span></p><p class="small text-muted-2 mt-1 mb-0">target rate</p></div></div>
+    <section class="surface surface-accent acc-sky mt-6 p-5 sm:p-6 lg:p-9 reveal">
+        <div class="flex items-center gap-3 mb-6"><i class="icon text-sky" data-lucide="map" aria-hidden="true"></i><h3 class="mb-0">Indicators</h3></div>
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3"><div class="metric text-center"><p class="metric-label justify-center">Goal reduction</p><p class="metric-value text-3xl"><span data-count="45" data-suffix="%">45%</span></p><p class="text-sm text-muted-2 mt-1 mb-0">fishing accidents</p></div></div>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3"><div class="metric text-center"><p class="metric-label justify-center">Communities</p><p class="metric-value text-3xl"><span data-count="62">62</span></p><p class="text-sm text-muted-2 mt-1 mb-0">served</p></div></div>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3"><div class="metric text-center"><p class="metric-label justify-center">Parameters</p><p class="metric-value text-3xl"><span data-count="214">214</span></p><p class="text-sm text-muted-2 mt-1 mb-0">documented</p></div></div>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3"><div class="metric text-center"><p class="metric-label justify-center">Accuracy</p><p class="metric-value text-3xl"><span data-count="89" data-suffix="%">89%</span></p><p class="text-sm text-muted-2 mt-1 mb-0">target rate</p></div></div>
         </div>
     </section>
 </div>

@@ -1,0 +1,15 @@
+{
+  "name": "pc-hews-ui",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i frontend/theme.css -o predictor/static/predictor/app.css --minify && esbuild frontend/app.js frontend/report.js --bundle --minify --outdir=predictor/static/predictor"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.13",
+    "tailwindcss": "^4.1.13",
+    "alpinejs": "^3.14.9",
+    "chart.js": "^4.5.0",
+    "esbuild": "^0.25.10",
+    "lucide": "^0.544.0"
+  }
+}

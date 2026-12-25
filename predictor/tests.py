@@ -220,9 +220,6 @@ class UssdFlowTests(TestCase):
 class UssdDashboardTests(TestCase):
     url = '/ussd/dashboard/'
 
-    def setUp(self):
-        self.client.force_login(get_user_model().objects.create_superuser(username='reviewer'))
-
     def test_reported_accuracy_and_export(self):
         Prediction.objects.create(mode='indigenous', final_label='Good', actual_outcome='Good')
         for label, actual in [('Good', 'Good'), ('Bad', 'Normal'), ('Good', '')]:
@@ -237,16 +234,19 @@ class UssdDashboardTests(TestCase):
         rows = list(csv.DictReader(export.content.decode().splitlines()))
         self.assertEqual([(r['final_label'], r['actual_outcome']) for r in rows], [('Good', 'Good')])
         self.assertNotIn('ussd_session_key', rows[0])
+        self.assertNotIn('notes', rows[0])
+        self.assertNotIn('phone_number', rows[0])
 
     def test_access_and_outcome_integrity(self):
-        self.client.logout()
-        self.assertEqual(self.client.get(self.url, {'download': 'csv'}).status_code, 302)
+        self.assertContains(self.client.get('/'), f'href="{self.url}"')
         record = Prediction.objects.create(mode='ussd', final_label='Good')
+        edit_url = reverse('admin:predictor_prediction_change', args=[record.pk])
+        self.assertNotContains(self.client.get(self.url), edit_url)
         response = self.client.post(reverse('api_feedback', args=[record.pk]),
                                     {'actual_outcome': 'Bad'}, content_type='application/json')
         self.assertEqual(response.status_code, 404)
-        self.client.force_login(get_user_model().objects.create_user(username='staff', is_staff=True))
-        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.force_login(get_user_model().objects.create_superuser(username='reviewer'))
+        self.assertContains(self.client.get(self.url), edit_url)
 
 
 class SmsFlowTests(TestCase):
